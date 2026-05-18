@@ -1,0 +1,14 @@
+
+[
+  {
+    "model": "authentication.User",
+    "pk": 1,
+    "fields": {
+      "firstname": "Makrem",
+      "email": "makrem.zannouni@zum-it.com",
+      "lastname": "Zannouni",
+      "role": 4,
+      "password": "pbkdf2_sha256$1000000$SWT1f56A4jKLJznZegXHDJ$yExDX9azh8tlyu6jVRfF4bjA78Aclum0YPaRXRMNc+o="
+    }
+  }
+]

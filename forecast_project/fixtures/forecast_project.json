@@ -1,0 +1,14 @@
+  {
+    "model": "forecast_project.forecastproject",
+    "pk": 3,
+    "fields": {
+      "name": "Meriem's Project",
+      "description": "A fantastic project managed by Meriem.",
+      "status": "prospect",
+      "starter_at": "2024-03-24T12:00:00Z",
+      "manager": 2,
+      "assigned_to": [1, 2, 3],
+      "end_date": "2024-10-05",
+      "customer": 1
+    }
+  }

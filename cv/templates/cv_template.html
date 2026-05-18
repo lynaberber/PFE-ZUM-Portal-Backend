@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV - {{ name }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* A4 page size for PDF (WeasyPrint) */
+    @page {
+      size: A4;
+      margin: 0;
+    }
+
+    body {
+      font-family: 'Fira Sans', sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px;
+    }
+
+    .cv-container {
+      width: 210mm; /* A4 width - use mm so PDF matches real A4 */
+      max-width: 100%;
+      background: white;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .main-content {
+      display: table;
+      width: 100%;
+      padding: 19px;
+      border-spacing: 10px;
+      /* gap between columns */
+      margin-top: 98px;
+    }
+
+    .left-column {
+      width: 250px;
+      min-height: 297mm; /* A4 height - fill full page on first page */
+      padding: 26px 12px;
+      background: linear-gradient(180deg, #00BAE6 0%, #00D2D3 100%);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      flex-shrink: 0;
+      margin-top: 109px;
+      max-height: fit-content;
+    }
+
+    .logo-container {
+      position: absolute;
+      top: 45px;
+      left: 19%;
+      transform: translateX(-50%);
+      width: 132px;
+      height: 113.36px;
+      padding: 7.76px;
+      background: white;
+      box-shadow: 0px 3.11px 3.11px rgba(0, 0, 0, 0.08);
+      border-radius: 9.32px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+
+    .logo-container img {
+      width: 114.57px;
+      height: 81px;
+      object-fit: contain;
+    }
+
+    .profile-section {
+      border-bottom: 1px solid #E4E4E4;
+      padding-bottom: 9px;
+      margin-bottom: 12px;
+    }
+
+    .profile-header {
+      padding: 6px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .name {
+      color: white;
+      font-size: 18.91px;
+      font-weight: 700;
+      line-height: 23.63px;
+    }
+
+    .title {
+      color: white;
+      font-size: 10.50px;
+      font-weight: 500;
+      line-height: 13.13px;
+    }
+
+    .description {
+      color: white;
+      font-size: 8.46px;
+      font-weight: 500;
+      line-height: 13.12px;
+    }
+
+    .contact-section {
+      padding: 6px 0;
+    }
+
+    .section-title {
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 13.31px;
+      margin-bottom: 6px;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 0;
+    }
+
+    .contact-text {
+      color: white;
+      font-size: 9px;
+      font-weight: 500;
+      line-height: 10.89px;
+    }
+
+    .competencies-section {
+      padding: 10px 0;
+    }
+
+    .competencies-title {
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .tags-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 0 6px;
+      background: white;
+      border-radius: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .tag-text {
+      color: #009EE2;
+      font-size: 9px;
+      font-weight: 600;
+      line-height: 18px;
+      text-align: center;
+    }
+
+    .languages-section {
+      display: block;
+      /* don't use flex */
+      margin: 20px 0px;
+    }
+
+    .language-item {
+      padding-left: 6px;
+      background: #f5f7ff;
+      border-radius: 16px;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .language-name {
+      text-align: center;
+      color: #009ee2;
+      font-size: 9px;
+      font-family: "Fira Sans", sans-serif;
+      font-weight: 600;
+      line-height: 18px;
+      word-wrap: break-word;
+      width: 30%;
+    }
+
+    .language-level {
+      padding-left: 5px;
+      padding-right: 5px;
+      background: #009ee2;
+      border-radius: 9999px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      width: 70%;
+    }
+
+    .language-level-text {
+      text-align: center;
+      color: white;
+      font-size: 9px;
+      font-family: "Fira Sans", sans-serif;
+      font-weight: 600;
+      line-height: 18px;
+      word-wrap: break-word;
+    }
+
+
+    .certifications-section {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .certification-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .certification-title {
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .certification-date {
+      color: white;
+      font-size: 10px;
+      font-weight: 400;
+    }
+
+    .right-column {
+      flex: 1;
+      min-height: 297mm; /* A4 height - fill full page so content area extends to bottom */
+      padding: 0 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 97px;
+      background: #fff;
+    }
+
+    .left-column,
+    .right-column {
+      display: table-cell;
+      vertical-align: top;
+    }
+
+    .section-header {
+      color: #010101;
+      font-size: 18.91px;
+      font-weight: 700;
+      line-height: 23.63px;
+      margin-bottom: 6px;
+    }
+
+    .experience-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .job-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .job-title-text {
+      color: #01BFE2;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .company-text {
+      color: black;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .job-date {
+      color: rgba(0, 0, 0, 0.50);
+      font-size: 10px;
+      font-weight: 400;
+    }
+
+    .job-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .job-tags {
+      display: block;
+      /* no flex */
+      margin-top: 4px;
+    }
+
+    .job-tag {
+      display: inline-block;
+      /* horizontal layout */
+      background: #01BFE2;
+      color: white;
+      border-radius: 16px;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 400;
+      margin: 2px;
+      /* replace gap */
+    }
+
+    .job-description {
+      color: #81878E;
+      font-size: 9px;
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .education-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .degree-title {
+      color: #01BFE2;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .university-text {
+      color: black;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .training-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .training-title {
+      color: #01BFE2;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .training-location {
+      color: black;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .training-date {
+      color: rgba(0, 0, 0, 0.50);
+      font-size: 10px;
+      font-weight: 400;
+    }
+
+    .experience-item,
+    .education-item,
+    .training-item,
+    .certification-item {
+      page-break-inside: avoid;
+    }
+
+    
+
+ </style>
+</head>
+
+<body>
+  <div class="cv-container">
+    <div class="main-content">
+      <!-- Left Column -->
+      <div class="left-column">
+        <div class="sidebar-content">
+
+          <div class="logo-container">
+            <img src="logo.png" alt="Logo" />
+          </div>
+
+          <div class="profile-section">
+            <div class="profile-header">
+              <div class="name">{{ name }}</div>
+              {% if job_title %}
+              <div class="title">{{ job_title }}</div>
+              {% endif %}
+              {% if description %}
+              <div class="description">{{ description }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="contact-section">
+            <div class="section-title">Contact</div>
+
+            {% if phone %}
+            <div class="contact-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path
+                  d="M8.135 1H3.87C3.185 1 2.63001 1.57 2.63001 2.265V9.735C2.63001 10.43 3.185 11 3.87 11H8.135C8.82 11 9.38001 10.43 9.38001 9.735V2.265C9.38001 1.57 8.82 1 8.135 1ZM5.75501 2.54H6.25501C6.46001 2.54 6.63001 2.71 6.63001 2.915C6.63001 3.125 6.46001 3.29 6.25501 3.29H5.75501C5.54501 3.29 5.38001 3.125 5.38001 2.915C5.38001 2.71 5.54501 2.54 5.75501 2.54ZM6.00001 9.84C5.54001 9.84 5.165 9.465 5.165 9.005C5.165 8.545 5.54001 8.17 6.00001 8.17C6.46001 8.17 6.83501 8.545 6.83501 9.005C6.83501 9.465 6.46001 9.84 6.00001 9.84Z"
+                  fill="white" />
+              </svg>
+              <div class="contact-text">{{ phone }}</div>
+            </div>
+            {% endif %}
+
+            {% if email %}
+            <div class="contact-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path
+                  d="M6.77981 6.00002C6.7808 6.1545 6.7359 6.30579 6.6508 6.43472C6.56569 6.56365 6.44422 6.6644 6.30179 6.7242C6.15935 6.78401 6.00236 6.80017 5.85073 6.77064C5.6991 6.74111 5.55965 6.66722 5.45006 6.55834C5.34048 6.44945 5.26569 6.31048 5.23519 6.15904C5.20468 6.0076 5.21984 5.85051 5.27872 5.7077C5.33761 5.56488 5.43758 5.44276 5.56595 5.35683C5.69433 5.2709 5.84533 5.22503 5.99981 5.22502C6.10201 5.22436 6.20332 5.24392 6.29793 5.28257C6.39253 5.32123 6.47856 5.37821 6.55106 5.45024C6.62355 5.52227 6.68109 5.60793 6.72035 5.70228C6.75961 5.79664 6.77982 5.89783 6.77981 6.00002Z"
+                  fill="white" />
+                <path
+                  d="M9.1299 1.00001H2.8799C2.63325 0.999349 2.3889 1.04736 2.16083 1.14129C1.93277 1.23523 1.72548 1.37324 1.55084 1.54741C1.3762 1.72159 1.23764 1.92851 1.1431 2.15632C1.04856 2.38413 0.9999 2.62836 0.999901 2.87501L0.999901 9.12501C0.9999 9.37166 1.04856 9.61588 1.1431 9.84369C1.23764 10.0715 1.3762 10.2784 1.55084 10.4526C1.72548 10.6268 1.93277 10.7648 2.16083 10.8587C2.3889 10.9527 2.63325 11.0007 2.8799 11H9.1299C9.62591 10.9974 10.1008 10.7988 10.451 10.4476C10.8013 10.0964 10.9986 9.62102 10.9999 9.12501V2.87501C10.9986 2.37899 10.8013 1.9036 10.451 1.5524C10.1008 1.20119 9.62591 1.00264 9.1299 1.00001ZM9.8299 6.38501C9.84702 6.72707 9.74657 7.06469 9.54524 7.34176C9.34391 7.61883 9.05383 7.81866 8.7232 7.90803C8.39258 7.9974 8.04133 7.97094 7.72782 7.83304C7.41432 7.69514 7.15745 7.45411 6.9999 7.15001C6.78685 7.3358 6.52635 7.45872 6.24748 7.50504C5.96862 7.55137 5.68236 7.51926 5.42068 7.41232C5.15901 7.30538 4.9322 7.12781 4.7656 6.89944C4.59899 6.67107 4.49914 6.40088 4.4772 6.11905C4.45525 5.83722 4.51207 5.55483 4.64132 5.30342C4.77056 5.05201 4.96714 4.84147 5.20911 4.69531C5.45108 4.54915 5.72892 4.47313 6.01159 4.47572C6.29427 4.47832 6.57066 4.55943 6.8099 4.71001C6.84149 4.62781 6.901 4.55935 6.978 4.51663C7.055 4.4739 7.14458 4.45964 7.23104 4.47633C7.3175 4.49303 7.39533 4.53962 7.45089 4.60794C7.50644 4.67626 7.53619 4.76196 7.5349 4.85001V6.38501C7.5349 6.59055 7.61655 6.78767 7.76189 6.93301C7.90723 7.07835 8.10436 7.16001 8.3099 7.16001C8.51544 7.16001 8.71257 7.07835 8.85791 6.93301C9.00325 6.78767 9.0849 6.59055 9.0849 6.38501V6.00001C9.08589 5.39084 8.90622 4.79506 8.5686 4.28801C8.23099 3.78096 7.7506 3.38541 7.18819 3.15138C6.62577 2.91735 6.00658 2.85535 5.40893 2.97322C4.81128 3.09109 4.262 3.38354 3.83055 3.81359C3.39911 4.24363 3.10488 4.79196 2.98507 5.38923C2.86525 5.9865 2.92524 6.60588 3.15745 7.16905C3.38965 7.73223 3.78364 8.2139 4.28959 8.55315C4.79554 8.89241 5.39074 9.07402 5.9999 9.07501C6.34915 9.07678 6.69603 9.01756 7.0249 8.90001C7.11905 8.86685 7.22252 8.87246 7.31254 8.9156C7.40255 8.95873 7.47175 9.03586 7.5049 9.13001C7.53805 9.22416 7.53245 9.32762 7.48931 9.41764C7.44618 9.50766 7.36905 9.57685 7.2749 9.61001C6.5093 9.87949 5.67782 9.89846 4.90073 9.66416C4.12364 9.42986 3.44122 8.95445 2.95218 8.30667C2.46314 7.6589 2.19283 6.87236 2.18035 6.06081C2.16787 5.24927 2.41387 4.45478 2.88276 3.79228C3.35165 3.12978 4.01912 2.6336 4.78864 2.37552C5.55816 2.11744 6.38983 2.11083 7.16335 2.35664C7.93688 2.60246 8.61216 3.08796 9.09152 3.74293C9.57088 4.39789 9.82948 5.18836 9.8299 6.00001V6.38501Z"
+                  fill="white" />
+              </svg>
+              <div class="contact-text">{{ email }}</div>
+            </div>
+            {% endif %}
+
+            {% if website %}
+            <div class="contact-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path
+                  d="M4.79485 10.865C3.84979 9.57617 3.29918 8.04071 3.20985 6.44501H0.999851C1.09429 7.50027 1.5215 8.49826 2.21985 9.29501C2.89289 10.0747 3.79346 10.6238 4.79485 10.865Z"
+                  fill="white" />
+                <path
+                  d="M4.78985 1.1348C3.77493 1.3838 2.86354 1.94455 2.18375 2.73824C1.50395 3.53193 1.08993 4.51867 0.999851 5.5598H3.20985C3.29931 3.9634 3.84797 2.42682 4.78985 1.1348Z"
+                  fill="white" />
+                <path
+                  d="M5.99984 10.955C7.12238 9.71161 7.79345 8.12641 7.90484 6.45499H4.09484C4.20623 8.12641 4.8773 9.71161 5.99984 10.955Z"
+                  fill="white" />
+                <path
+                  d="M7.90484 5.56C7.79001 3.88939 7.1194 2.30527 5.99984 1.06C4.88028 2.30527 4.20967 3.88939 4.09484 5.56H7.90484Z"
+                  fill="white" />
+                <path
+                  d="M10.9999 6.44501H8.78986C8.69973 8.03973 8.1511 9.57452 7.20986 10.865C8.22403 10.6163 9.13487 10.0563 9.81459 9.26358C10.4943 8.47087 10.9088 7.48525 10.9999 6.44501Z"
+                  fill="white" />
+                <path
+                  d="M10.9999 5.56001C10.9054 4.51903 10.4893 3.53326 9.80923 2.73945C9.12921 1.94564 8.21899 1.38315 7.20485 1.13C8.14968 2.42274 8.70016 3.96131 8.78985 5.56001H10.9999Z"
+                  fill="white" />
+              </svg>
+              <div class="contact-text">{{ website }}</div>
+            </div>
+            {% endif %}
+
+            {% if location %}
+            <div class="contact-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path
+                  d="M5.99997 1C3.94497 1 2.27497 2.67 2.27497 4.725C2.27497 7.17 5.36498 10.63 5.49498 10.775C5.62498 10.92 5.80997 11 5.99997 11C6.18997 11 6.37497 10.92 6.50497 10.775C6.83497 10.41 9.72497 7.115 9.72497 4.725C9.72497 2.67 8.05497 1 5.99997 1ZM5.99997 10.215C5.59497 9.745 3.02497 6.725 3.02497 4.725C3.02497 3.085 4.35997 1.75 5.99997 1.75C7.63997 1.75 8.97497 3.085 8.97497 4.725C8.97497 6.415 7.05997 9.015 5.99997 10.215Z"
+                  fill="white" />
+                <path
+                  d="M5.99997 1C3.94497 1 2.27497 2.67 2.27497 4.725C2.27497 7.17 5.36498 10.63 5.49498 10.775C5.62498 10.92 5.80997 11 5.99997 11C6.18997 11 6.37497 10.92 6.50497 10.775C6.83497 10.41 9.72497 7.115 9.72497 4.725C9.72497 2.67 8.05497 1 5.99997 1ZM4.43998 4.725C4.43998 3.865 5.13997 3.165 5.99997 3.165C6.85997 3.165 7.55997 3.865 7.55997 4.725C7.55997 5.585 6.85997 6.285 5.99997 6.285C5.13997 6.285 4.43998 5.585 4.43998 4.725Z"
+                  fill="white" />
+              </svg>
+              <div class="contact-text">{{ location }}</div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        <!-- Only show if application competencies exist -->
+        {% if application_competencies %}
+        <div class="competencies-section">
+          <div class="competencies-title">Application competencies</div>
+          <div class="tags-container">
+            {% for competency in application_competencies %}
+            <div class="tag">
+              <div class="tag-text">{{ competency }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Only show if skills exist -->
+        {% if skills %}
+        <div class="competencies-section">
+          <div class="competencies-title">Skills</div>
+          <div class="tags-container">
+            {% for skill in skills %}
+            <div class="tag">
+              <div class="tag-text">{{ skill }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Only show if languages exist -->
+        {% if languages %}
+        <div class="languages-section">
+          <div class="section-title">Languages</div>
+          {% for language in languages %}
+          <div class="language-item">
+            <div class="language-name">{{ language.name }}</div>
+            <div class="language-level">
+              <div class="language-level-text">{{ language.level }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Only show if certifications exist -->
+        {% if certifications %}
+        <div class="certifications-section">
+          <div class="section-title">Certifications</div>
+          {% for certification in certifications %}
+          <div class="certification-item">
+            <div class="certification-title">{{ certification.title }}</div>
+            <div class="certification-date">{{ certification.date }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Right Column -->
+      <div class="right-column">
+        <!-- Only show experience section if experiences exist -->
+        {% if experiences %}
+        <div class="section-header">Experience</div>
+        {% for experience in experiences %}
+        <div class="experience-item">
+          <div class="job-title">
+            <span class="job-title-text">{{ experience.position }}</span>
+            <span class="company-text">/ {{ experience.company }}</span>
+          </div>
+          <div class="job-date">{{ experience.period }}{% if experience.location %}, {{ experience.location }}{% endif %}</div>
+
+          {% if experience.tags %}
+          <div class="job-tags">
+            {% for tag in experience.tags %}
+            <div class="job-tag">
+              <div class="job-tag-text">{{ tag }}</div>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          {% if experience.description %}
+          <div class="job-description">{{ experience.description|linebreaksbr }}</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- Only show education section if education exists -->
+        {% if education %}
+        <div class="section-header">Education</div>
+        {% for edu in education %}
+        <div class="education-item">
+          <div class="job-title">
+            <span class="degree-title">{{ edu.degree }}</span>
+            <span class="university-text">/ {{ edu.institution }}</span>
+          </div>
+          <div class="job-date">{{ edu.period }}{% if edu.location %}, {{ edu.location }}{% endif %}</div>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- Only show training section if training exists -->
+        {% if training %}
+        <div class="section-header">Training</div>
+        {% for course in training %}
+        <div class="training-item">
+          <div class="job-title">
+            <span class="training-title">{{ course.course }}</span>
+            <span class="training-location">/ {{ course.institution }}</span>
+          </div>
+          <div class="training-date">{{ course.period }}</div>
+        </div>
+        {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>
